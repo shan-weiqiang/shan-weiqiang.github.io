@@ -1,9 +1,16 @@
 ---
 layout: post
-title:  "The Selfish Gene: Keynotes"
+title:  "《自私的基因》"
 date:   2026-01-10 9:22:46 +0800
-tags: [evolution, genetics]
+tags: [evolution, genetics, reading-notes]
 ---
+
+<div style="text-align: center; margin-bottom: 1.5em;">
+  <a href="https://book.douban.com/subject/30309613/">
+    <img src="{{ '/assets/images/selfish-gene-cover.jpg' | relative_url }}" alt="《自私的基因》封面" width="220">
+  </a>
+  <p><a href="https://book.douban.com/subject/30309613/">豆瓣读书：《自私的基因》</a></p>
+</div>
 
 * toc
 {:toc}

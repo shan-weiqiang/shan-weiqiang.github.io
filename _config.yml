@@ -35,6 +35,7 @@ plugins:
   - jekyll-feed
 
 header_pages:
+  - reading-notes.markdown
   - tags.markdown
   - about.markdown
 
