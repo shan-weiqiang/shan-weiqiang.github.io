@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" viewBox="0 0 720 340" role="img" aria-labelledby="title desc">
+  <title id="title">Dependencies and calls across an erased interface</title>
+  <desc id="desc">Source dependencies point inward to a shared interface. At plugin load time the host calls the registration entry and receives a factory. At invocation the client follows a bound operation to its implementation.</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto"><path d="M0 0L8 4L0 8L2 4Z" fill="#526577"/></marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #203249; font-size: 16px; }
+      .heading { font-size: 15px; font-weight: 700; fill: #40566c; }
+      .box { fill: #eff4f8; stroke: #9caebf; }
+      .interface { fill: #daf3ed; stroke: #529b89; }
+      .path { stroke: #526577; stroke-width: 1.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="720" height="340" rx="10" fill="#fbfcfd"/>
+  <g text-anchor="middle">
+    <text x="360" y="35" class="heading">Compile time · source dependencies</text>
+    <rect class="box" x="24" y="49" width="188" height="48" rx="7"/>
+    <rect class="interface" x="266" y="49" width="188" height="48" rx="7"/>
+    <rect class="box" x="508" y="49" width="188" height="48" rx="7"/>
+    <text x="118" y="79">Client</text><text x="360" y="79">Shared interface</text><text x="602" y="79">Provider adapter</text>
+    <path class="path" d="M217 73H255"/><path class="path" d="M503 73H465"/>
+    <text x="360" y="143" class="heading">Plugin load time · factory registration</text>
+    <rect class="box" x="24" y="157" width="188" height="48" rx="7"/>
+    <rect class="box" x="508" y="157" width="188" height="48" rx="7"/>
+    <text x="118" y="187">Host registry</text><text x="602" y="187">Loaded provider</text>
+    <path class="path" d="M503 187H223"/>
+    <text x="360" y="172">register factory address</text>
+    <text x="360" y="251" class="heading">Invocation · runtime control flow</text>
+    <rect class="box" x="24" y="265" width="188" height="48" rx="7"/>
+    <rect class="interface" x="266" y="265" width="188" height="48" rx="7"/>
+    <rect class="box" x="508" y="265" width="188" height="48" rx="7"/>
+    <text x="118" y="295">Client call</text><text x="360" y="295">Bound operation slot</text><text x="602" y="295">Implementation</text>
+    <path class="path" d="M217 289H255"/><path class="path" d="M459 289H497"/>
+  </g>
+</svg>
