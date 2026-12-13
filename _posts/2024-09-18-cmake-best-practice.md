@@ -9,11 +9,25 @@ It has been a long time since I want to summarize the usage of CMake and give a 
 
 All code can be found at repo: [best_practice_lib](https://github.com/shan-weiqiang/cmake/tree/main/best_practice_lib). 
 
-For easy understanding of the repo, the project composition is like following:
+The diagram groups the public targets by component and shows their dependencies.
 
-![alt text](/assets/images/cmake_best_practice.png)
+![Components and target dependencies in bp](/assets/images/cmake_best_practice.png)
 
-After build and installation, the package looks like following:
+The package author defines the components in `Config.cmake.in` and chooses which export sets each component needs. For example, the `Math` component loads two sets:
+
+```text
+bp (package)
+└── Math (requested component)
+    ├── JSON (export set)
+    │   └── nlohmann::json
+    └── MULTI_COMP_MATH (export set)
+        ├── Math::multi
+        └── Math::divide
+```
+
+The `Json` component also uses the `JSON` export set. The author groups targets with `install(TARGETS ... EXPORT ...)`. CMake generates the import files with `install(EXPORT ...)`, and including a set's main file imports all its targets.
+
+On Linux, an installation built without a named configuration looks like this:
 
 ```shell
 ➜  install git:(main) tree                                     //<install folder>
@@ -34,17 +48,14 @@ After build and installation, the package looks like following:
     │   └── bp
     │       ├── bpConfig.cmake                                  // package level cmake
     │       ├── bpConfigVersion.cmake                           // package level version cmake(package only)
-    │       ├── Caculator                                       // Caculator component
-    │       │   ├── CaculatorConfig.cmake
-    │       │   └── CaculatorConfig-noconfig.cmake
-    │       ├── Computer                                        // Computer component
-    │       │   ├── ComputerConfig.cmake
-    │       │   └── ComputerConfig-noconfig.cmake
-    │       ├── Json                                            // Json component
-    │       │   └── JsonConfig.cmake
-    │       └── Math                                            // Math component
-    │           ├── MathConfig.cmake
-    │           └── MathConfig-noconfig.cmake
+    │       └── exports
+    │           ├── CaculatorTargets.cmake
+    │           ├── CaculatorTargets-noconfig.cmake
+    │           ├── ComputerTargets.cmake
+    │           ├── ComputerTargets-noconfig.cmake
+    │           ├── JsonTargets.cmake
+    │           ├── MathTargets.cmake
+    │           └── MathTargets-noconfig.cmake
     ├── libCaculator.so -> libCaculator.so.3                    // libraries in unix version format  
     ├── libCaculator.so.3 -> libCaculator.so.3.2.1
     ├── libCaculator.so.3.2.1
@@ -56,16 +67,19 @@ After build and installation, the package looks like following:
     └── libmulti.so.3.2.1
 ```
 
-Consumers can use above package and components and specify versions like:
+The project chooses the `exports/` directory. The install rules write the files there, and `bpConfig.cmake` loads them relative to its own location. In the install rules, `COMPONENT MATH` labels the generated export files for selective installation. The library files referenced by those exports are installed by the `MULTI` and `DIVIDE` rules.
+
+A client can request the `Caculator` component and link its imported target:
 
 ```cmake
-find_package(bp 2.1.0 EXACT COMPONENTS Caculator)
+find_package(bp 2.1.0 EXACT REQUIRED COMPONENTS Caculator)
+target_link_libraries(app PRIVATE Math::Caculator)
 ```
 Examples can be found at: [best_practice_client](https://github.com/shan-weiqiang/cmake/tree/main/best_practice_client)
 
 What really matters:
 
-- All target dependencies are managed automatically. For example when client use `Math::Caculator` component, it's dependency `Math::divide`, `Math::multi`, and their dependencies `nlomann::json` and `foonathan_memory` will be automatically discovered. If the dependencies are not met, error will happen during configuration time and give proper messsages.
+- CMake finds `bpConfig.cmake` and passes it the requested component names. For `Caculator`, the package config finds the external `foonathan_memory` dependency and loads `JsonTargets.cmake`, `MathTargets.cmake`, and `CaculatorTargets.cmake` in that order. Linking `Math::Caculator` then propagates its public link dependencies to the client.
 - Support `QUIET` option for package
 
 Detailed usage and their nationale are given inside the repo as comments. The repo will be continously updated in the future, such as `ctest`, `cpack` will be added.
